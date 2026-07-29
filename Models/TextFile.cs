@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
-using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.Json;
 using System.Xml.Serialization;
 
 namespace FileEditorProject.Models
@@ -57,36 +57,34 @@ namespace FileEditorProject.Models
             LastModified = DateTime.Now;
         }
 
-        // Бинарная сериализация
-        public void SaveBinary(string filePath)
+        // JSON сериализация
+        public void SaveJson(string filePath)
         {
             try
             {
-                BinaryFormatter formatter = new BinaryFormatter();
-                using (FileStream stream = new FileStream(filePath, FileMode.Create))
+                var options = new JsonSerializerOptions
                 {
-                    formatter.Serialize(stream, this);
-                }
+                    WriteIndented = true
+                };
+                string jsonString = JsonSerializer.Serialize(this, options);
+                File.WriteAllText(filePath, jsonString, Encoding.UTF8);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Ошибка бинарной сериализации: {ex.Message}");
+                throw new Exception($"Ошибка JSON сериализации: {ex.Message}");
             }
         }
 
-        public static TextFile LoadBinary(string filePath)
+        public static TextFile LoadJson(string filePath)
         {
             try
             {
-                BinaryFormatter formatter = new BinaryFormatter();
-                using (FileStream stream = new FileStream(filePath, FileMode.Open))
-                {
-                    return (TextFile)formatter.Deserialize(stream);
-                }
+                string jsonString = File.ReadAllText(filePath, Encoding.UTF8);
+                return JsonSerializer.Deserialize<TextFile>(jsonString);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Ошибка бинарной десериализации: {ex.Message}");
+                throw new Exception($"Ошибка JSON десериализации: {ex.Message}");
             }
         }
 
